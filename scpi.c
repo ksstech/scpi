@@ -371,13 +371,14 @@ static int xNumber(const scpi_par_t * d, const char * t, double * pv) {
 	}
 	char * End = NULL;
 	double v = strtod(t, &End);
-	if (End == t) return -104;
+	if (End == t || !isfinite(v)) return -104;
 	while (*End == ' ' || *End == '\t') ++End;
 	if (*End) {
 		double Mul;
 		int e = xSuffix(End, d->pcUnit, &Mul);
 		if (e) return e;
 		v *= Mul;
+		if (!isfinite(v)) return -104;
 	}
 	if (d->Min < d->Max && (v < d->Min || v > d->Max)) return -222;
 	*pv = v;

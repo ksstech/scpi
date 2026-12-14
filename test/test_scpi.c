@@ -169,6 +169,12 @@ int main(void) {
 	vRun(0, "TEST:MODE fixed");						CHECK(iMode == 0);
 	vRun(0, "TEST:MODE FIX");						CHECK(iMode == 0);
 	vRun(0, "TEST:MODE BAD");						CHECK(xErr(0) == -224);
+	// M3: non-finite numeric parameters rejected as -104
+	vRun(0, "SOUR:VOLT NAN");						CHECK(xErr(0) == -104);
+	vRun(0, "SOUR:VOLT INF");						CHECK(xErr(0) == -104);
+	vRun(0, "SOUR:VOLT -INF");						CHECK(xErr(0) == -104);
+	vRun(0, "SOUR:VOLT 1e999");						CHECK(xErr(0) == -104);
+	vRun(0, "TEST:COUN NAN");						CHECK(xErr(0) == -104);
 	vRun(0, "TEST:NAME \"a,b;c\";TEST:COUN 3");		CHECK(strcmp(acName, "a,b;c") == 0 && iCount == 3);
 	vRun(0, "TEST:NAME 'x y'");						CHECK(strcmp(acName, "x y") == 0);
 	vRun(0, "TEST:NAME \"open");					CHECK(xErr(0) == -102);

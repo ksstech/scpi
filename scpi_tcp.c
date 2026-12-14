@@ -27,14 +27,16 @@
 static const char * const TAG = "scpi";
 static volatile int iFd = -1;							// the session socket, -1 = none
 static volatile bool bUp;								// listening
+static bool bSendErr;									// M4: send failed / timed out -> close session
 
 static int xWrite(const void * p, int n, void * pvUd) {
+	if (bSendErr) return -1;
 	int fd = (int) (intptr_t) pvUd;
 	const char * b = p;
 	int Done = 0;
 	while (fd >= 0 && Done < n) {						// a blocking send can return less than asked
 		int r = send(fd, b + Done, (size_t) (n - Done), 0);
-		if (r <= 0) break;
+		if (r <= 0) { bSendErr = true; return -1; }
 		Done += r;
 	}
 	return n;
@@ -53,12 +55,14 @@ static int xListen(uint16_t Port) {
 	return s;
 }
 
-// No Nagle (one write per reply line leaves as one segment), 1 s receive timeout, keepalive.
+// No Nagle (one write per reply line leaves as one segment), 1 s receive timeout, 2 s send timeout, keepalive.
 static void vSessionOpts(int fd) {
 	int On = 1, Ki = KEEP_IDLE_S, Kn = KEEP_INTVL_S, Kc = KEEP_CNT;
 	setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &On, sizeof(On));
 	struct timeval tv = { .tv_sec = 1 };
 	setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+	struct timeval stv = { .tv_sec = 2 };				// M4: bound stalled zero-window peer so line lock is released
+	setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &stv, sizeof(stv));
 	setsockopt(fd, SOL_SOCKET, SO_KEEPALIVE, &On, sizeof(On));
 	setsockopt(fd, IPPROTO_TCP, TCP_KEEPIDLE, &Ki, sizeof(Ki));
 	setsockopt(fd, IPPROTO_TCP, TCP_KEEPINTVL, &Kn, sizeof(Kn));
@@ -85,6 +89,7 @@ static void vTcpTask(void * pv) {
 		int nfd = accept(lfd, NULL, NULL);
 		if (nfd < 0) { vTaskDelay(pdMS_TO_TICKS(200)); continue; }
 		vSessionOpts(nfd);
+		bSendErr = false;
 		iFd = nfd;
 		vScpiAsmInit(&sAsm);
 		memset(&sCtx, 0, sizeof(sCtx));
@@ -112,7 +117,8 @@ static void vTcpTask(void * pv) {
 			int n = recv(nfd, Buf, sizeof(Buf), 0);
 			if (n == 0 || (n < 0 && errno != EWOULDBLOCK && errno != EAGAIN && errno != EINTR)) break;	// FIN, reset, keepalive
 			if (n < 0) continue;
-			for (int i = 0; i < n; ++i) (void) xScpiAsmRun(&sCtx, &sAsm, xScpiAsmFeed(&sAsm, Buf[i]), -1);
+			for (int i = 0; i < n && !bSendErr; ++i) (void) xScpiAsmRun(&sCtx, &sAsm, xScpiAsmFeed(&sAsm, Buf[i]), -1);
+			if (bSendErr) break;						// M4: drop stalled peer immediately
 			tActive = xTaskGetTickCount();				// idle = no NEW input: a handler that blocked long (*OPC?) must not
 		}												// close the session on return (testbed 0.5.1.53)
 		iFd = -1;
