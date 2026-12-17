@@ -1,4 +1,5 @@
-// scpi_ieee.c - Copyright (c) 2026 Andre M. Maree / KSS Technologies (Pty) Ltd. See include/scpi.h.
+// SPDX-License-Identifier: MIT
+// scpi_ieee.c - Copyright (c) 2026 - André M Maree / KSS Technologies (Pty) Ltd. See include/scpi.h.
 //
 // The IEEE 488.2 common commands and the SCPI-99 required SYSTem and STATus rows, the same for every instrument.
 // xScpiStart adds this table first. A project sets the device part through the scpi_cfg_t hooks (pfRst, pfCls, pfTst,

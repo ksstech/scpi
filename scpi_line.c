@@ -1,4 +1,5 @@
-// scpi_line.c - Copyright (c) 2026 Andre M. Maree / KSS Technologies (Pty) Ltd. See include/scpi.h.
+// SPDX-License-Identifier: MIT
+// scpi_line.c - Copyright (c) 2026 - André M Maree / KSS Technologies (Pty) Ltd. See include/scpi.h.
 //
 // The one line assembler for every transport, and the line lock: one line runs at a time across all transports.
 // Origin: ate-esp-testbed jig/main/scpi.c (xScpiAsmFeed, 0.5.1.136) and scpi_cmds.c (xScpiLineTake, 0.5.1.78).

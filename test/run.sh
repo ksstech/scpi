@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 - André M Maree / KSS Technologies (Pty) Ltd.
 # Native tests of z-comp/scpi. Needs a host C compiler (cc). Run from the component folder: sh test/run.sh
 # Win11 has no host compiler: copy the folder to the Pi (ssh rpi) and run it there (testbed practice).
 set -e

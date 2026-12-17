@@ -1,4 +1,5 @@
-// scpi.c - Copyright (c) 2026 Andre M. Maree / KSS Technologies (Pty) Ltd. See include/scpi.h.
+// SPDX-License-Identifier: MIT
+// scpi.c - Copyright (c) 2026 - André M Maree / KSS Technologies (Pty) Ltd. See include/scpi.h.
 //
 // The matcher (match_mn, parse_pat, split_hdr, match_path), the header/query split and the one-line reply rule are the
 // testbed's (ate-esp-testbed jig/main/scpi.c 0.5.1.136). New here: parameters are split and checked against the table.

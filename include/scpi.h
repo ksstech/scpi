@@ -1,4 +1,5 @@
-// scpi.h - Copyright (c) 2026 Andre M. Maree / KSS Technologies (Pty) Ltd.
+// SPDX-License-Identifier: MIT
+// scpi.h - Copyright (c) 2026 - André M Maree / KSS Technologies (Pty) Ltd.
 //
 // SCPI host core, table-driven. A project describes each command in a table row: its header path, the parameters of
 // the set and the query form (type, unit, range, default, keywords) and one handler per form. The core matches the

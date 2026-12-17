@@ -1,4 +1,5 @@
-// scpi_tcp.c - Copyright (c) 2026 Andre M. Maree / KSS Technologies (Pty) Ltd. See include/scpi.h.
+// SPDX-License-Identifier: MIT
+// scpi_tcp.c - Copyright (c) 2026 - André M Maree / KSS Technologies (Pty) Ltd. See include/scpi.h.
 //
 // SCPI-RAW server (ESP-IDF, lwIP). No prompt, no echo, nothing unsolicited: a query gives one line, a set gives nothing.
 // ONE session: while it is live, a second connection is accepted and closed at once, without a byte (testbed 0.5.1.52:

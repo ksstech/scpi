@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 - André M Maree / KSS Technologies (Pty) Ltd.
 // test_scpi.c - native tests of z-comp/scpi: scpi.c (table, parameters, errors, status, reply rule), scpi_ieee.c (kernel)
 // and scpi_line.c (assembler, host lock). scpi_tcp.c is ESP-IDF only and not tested here.
 // Build and run: sh test/run.sh (needs cc). The handlers below stand in for a project's tables.
