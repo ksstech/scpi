@@ -106,6 +106,7 @@ static const scpi_par_t pName[] = { { "name", scpiT_STR, 0, NULL, 0, 0, 0, NULL 
 static const scpi_cmd_t asCmd[] = {								// *IDN, SYST:ERR, SYST:HELP: the kernel's
 	{ "OUTPut[:STATe]", 0, pOut, 2, fnOut, pList, 1, fnOutQ, "relay on/off" },
 	{ "SOURce:VOLTage[:LEVel]", 0, pVolt, 1, fnVolt, NULL, 0, fnVoltQ, "level" },
+	{ "[SOURce:]TIMer[:LEVel]", 0, pCnt, 1, fnCnt, NULL, 0, fnCntQ, "optional prefix" },
 	{ "TEST:DELay", 0, pDel, 1, fnDel, NULL, 0, NULL, "delay" },
 	{ "TEST:COUNt", 0, pCnt, 1, fnCnt, NULL, 0, fnCntQ, "count" },
 	{ "TEST:MODE", 0, pMode, 1, fnMode, NULL, 0, NULL, "mode" },
@@ -129,6 +130,9 @@ int main(void) {
 	vRun(0, "*IDN?;TEST:COUN?");					CHECK(strcmp(acOut, "KSS,TEST,0,1\n0\n") == 0);
 	vRun(0, "OUTPU ON");							CHECK(nOut == 0 && xErr(0) == -113);		// partial long form
 	vRun(0, "VOLT 3");								CHECK(xErr(0) == -113);						// SOURce is not optional
+	vRun(0, "TIM 12;TIM?");							CHECK(strcmp(acOut, "12\n") == 0);			// optional [SOURce:] omitted
+	vRun(0, "SOUR:TIM 34;SOUR:TIM?");				CHECK(strcmp(acOut, "34\n") == 0);			// optional [SOURce:] short form
+	vRun(0, "SOURCE:TIMER:LEVEL 56;SOURCE:TIMER?");	CHECK(strcmp(acOut, "56\n") == 0);			// optional [SOURce:] long form
 	vRun(0, "TEST:COUN ?");							CHECK(nOut == 0 && xErr(0) == -102);		// "HDR ?" is not a query
 	vRun(0, "TEST:FAIL?");							CHECK(strcmp(acOut, "\n") == 0 && xErr(0) == -200);	// empty line, error queued
 	vRun(0, "NOPE?");								CHECK(strcmp(acOut, "\n") == 0 && xErr(0) == -113);

@@ -250,6 +250,7 @@ static int xParsePat(const char * pcPat, node_t * n, int Max) {
 			if (*p == ':') ++p;
 			n[nn].bOpt = true;
 			while (*p && *p != ']' && i < NODE_LEN - 1) n[nn].acText[i++] = *p++;
+			while (i > 0 && n[nn].acText[i - 1] == ':') --i;
 			if (*p == ']') ++p;
 		} else {
 			while (*p && *p != ':' && *p != '[' && i < NODE_LEN - 1) n[nn].acText[i++] = *p++;
